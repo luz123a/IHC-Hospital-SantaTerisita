@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import App from "./App";
+import App from "./AccessibleApp";
 import "./index.css";
 
 if (new URLSearchParams(window.location.search).get("audit") === "blur") {
