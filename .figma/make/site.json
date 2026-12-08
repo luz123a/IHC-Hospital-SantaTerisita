@@ -1,5 +1,5 @@
 {
-  "description": "Permite a los pacientes del Hospital Santa Teresita reservar, pagar y gestionar citas médicas con especialistas, y descargar su comprobante.",
+  "description": "Bootstraps imported projects and verifies deployment and preview setup, helping developers prepare initial Figma Make imports for reliable release.",
   "robots": {
     "index": false
   },
