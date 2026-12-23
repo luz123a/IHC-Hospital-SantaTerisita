@@ -1,0 +1,184 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+@import "tailwindcss";
+@import "./design-tokens.css";
+
+/* ------------------------------------------------------------------
+   Tema shadcn/ui sobre Tailwind v4 — regla 60-30-10
+   60 %  fondo neutro   (--background)
+   30 %  superficies    (--card) + verde institucional (--brand)
+   10 %  acento CTA     (--primary, naranja)
+------------------------------------------------------------------- */
+:root {
+  --background: #f3f7f5;
+  --foreground: #17332a;
+  --card: #ffffff;
+  --card-foreground: #17332a;
+  --popover: #ffffff;
+  --popover-foreground: #17332a;
+  --primary: #cc4800;
+  --primary-hover: #b94000;
+  --primary-foreground: #ffffff;
+  --secondary: #e9f5ef;
+  --secondary-foreground: #04532e;
+  --muted: #eaf1ed;
+  --muted-foreground: #5f7169;
+  --accent: #e9f5ef;
+  --accent-foreground: #04532e;
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #d9e5df;
+  --input: #9fb5aa;
+  --ring: #076b3b;
+  --brand: #076b3b;
+  --brand-dark: #04532e;
+  --brand-soft: #e9f5ef;
+  --warning-bg: #fff7e8;
+  --warning-border: #e6b967;
+  --warning-fg: #714b0b;
+  --success-bg: #edf8f2;
+  --success-border: #9bc8ae;
+  --success-fg: #174b35;
+  --radius: 0.5rem;
+}
+
+/* Modo alto contraste (Accesibilidad): se sobrescriben solo las variables */
+.high-contrast {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --muted-foreground: #1d1d1d;
+  --border: #000000;
+  --input: #000000;
+  --primary: #a63a00;
+  --primary-hover: #8a3000;
+  --secondary: #ffffff;
+  --secondary-foreground: #000000;
+  --accent: #fff3b0;
+  --accent-foreground: #000000;
+  --brand: #00391d;
+  --brand-dark: #00391d;
+  --brand-soft: #ffffff;
+  --ring: #000000;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-fg: var(--warning-fg);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success-fg: var(--success-fg);
+  --radius-lg: 0.5rem; /* controles: 8 px */
+  --radius-xl: 1rem; /* tarjetas: 16 px */
+  --font-sans: "DM Sans", sans-serif;
+  --font-heading: "Manrope", sans-serif;
+  --shadow-card: 0 12px 36px rgba(21, 73, 53, 0.06);
+  --shadow-raised: 0 18px 50px rgba(20, 66, 48, 0.09);
+  /* Breakpoints del taller: móvil < 640, tableta 768, escritorio 1024+ */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 75rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  html[data-text-size="1"] {
+    font-size: 115%;
+  }
+  html[data-text-size="2"] {
+    font-size: 130%;
+  }
+  body {
+    min-width: 320px;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes mic-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(204, 72, 0, 0.45); }
+  100% { box-shadow: 0 0 0 28px rgba(204, 72, 0, 0); }
+}
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.4); }
+  50% { transform: scaleY(1); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* Modo de revisión no invasivo: /?audit=blur */
+.blur-audit #root {
+  filter: blur(8px);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Rejilla visible únicamente para revisión: /?grid=show */
+.grid-audit body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: min(var(--grid-max), calc(100% - 48px));
+  margin: auto;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(7, 107, 59, 0.1) 0, rgba(7, 107, 59, 0.1) 1px, transparent 1px, transparent var(--baseline)),
+    repeating-linear-gradient(to right, rgba(204, 72, 0, 0.09) 0, rgba(204, 72, 0, 0.09) calc((100% - 264px) / 12), transparent calc((100% - 264px) / 12), transparent calc((100% - 264px) / 12 + var(--grid-gutter)));
+  border-inline: 1px solid rgba(204, 72, 0, 0.18);
+}

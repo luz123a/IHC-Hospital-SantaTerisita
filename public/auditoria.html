@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auditoría UX | Hospital Santa Teresita</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/hospital-design-tokens.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font: var(--type-body) / var(--leading-body) var(--font-body);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-heading);
+      }
+
+      button,
+      a {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      :focus-visible {
+        outline: 3px solid rgba(204, 72, 0, 0.28);
+        outline-offset: 3px;
+      }
+
+      .icon {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      header {
+        height: 80px;
+        background: rgba(255, 255, 255, 0.97);
+        border-bottom: 1px solid #e4ece8;
+      }
+
+      .header-inner {
+        width: min(1200px, calc(100% - 48px));
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: auto;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        object-position: top;
+        border-radius: 9px;
+      }
+
+      .brand span {
+        display: flex;
+        flex-direction: column;
+        line-height: 1;
+      }
+
+      .brand strong {
+        color: var(--green);
+        font:
+          700 12px "Manrope",
+          sans-serif;
+      }
+
+      .brand b {
+        margin-top: 3px;
+        color: var(--orange);
+        font:
+          800 17px "Manrope",
+          sans-serif;
+      }
+
+      .back-link,
+      .download-link {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 16px;
+        color: var(--green);
+        background: var(--green-soft);
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      main {
+        width: min(var(--grid-max), calc(100% - 48px));
+        margin: auto;
+        padding: 56px 0 80px;
+      }
+
+      .page-title {
+        max-width: 760px;
+        margin: 0 auto 36px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        color: var(--orange);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .page-title h1 {
+        margin: 8px 0 12px;
+        color: var(--green-dark);
+        font-size: var(--type-title);
+        line-height: var(--leading-title);
+        letter-spacing: -1.5px;
+      }
+
+      .page-title p,
+      .section-heading p,
+      .principle p,
+      .answer p {
+        color: var(--muted);
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .summary div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px 16px;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: 0 8px 24px rgba(20, 66, 48, 0.05);
+      }
+
+      .summary b {
+        color: var(--orange);
+        font: 800 25px var(--font-heading);
+      }
+
+      .summary span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .card {
+        margin-top: 20px;
+        padding: 32px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        box-shadow: 0 10px 32px rgba(21, 73, 53, 0.05);
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 22px;
+      }
+
+      .section-heading h2 {
+        color: var(--green-dark);
+        font-size: var(--type-section);
+        line-height: var(--leading-section);
+      }
+
+      .section-heading p {
+        margin-top: 4px;
+      }
+
+      .principles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .principle {
+        display: flex;
+        gap: 16px;
+        padding: 16px;
+        background: #f8fbf9;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .icon-box {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 42px;
+        color: var(--green);
+        background: var(--green-soft);
+        border-radius: 10px;
+      }
+
+      .principle h3 {
+        font-size: 17px;
+      }
+
+      .principle p {
+        margin-top: 4px;
+        font-size: 14px;
+      }
+
+      .style-card {
+        display: grid;
+        grid-template-columns: 1fr 0.9fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .type-scale {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 20px;
+      }
+
+      .type-scale span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .type-scale b {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        color: var(--green);
+        background: var(--green-soft);
+        border-radius: 7px;
+        font-size: 11px;
+      }
+
+      .palette {
+        display: grid;
+        grid-template-rows: 3fr 2fr 1fr;
+        min-height: 250px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .palette div {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+      }
+
+      .palette b {
+        font:
+          800 20px "Manrope",
+          sans-serif;
+      }
+
+      .palette span {
+        display: flex;
+        flex-direction: column;
+        font-weight: 700;
+      }
+
+      .palette small {
+        font-weight: 500;
+      }
+
+      .tone-background {
+        background: var(--bg);
+      }
+
+      .tone-surface {
+        background: white;
+        border-top: 1px solid var(--line);
+      }
+
+      .tone-accent {
+        color: white;
+        background: var(--orange);
+      }
+
+      .palette-note {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .contrast-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      .contrast {
+        padding: 16px;
+        background: #f8fbf9;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      .contrast b {
+        display: block;
+        color: var(--green);
+        font:
+          800 20px "Manrope",
+          sans-serif;
+      }
+
+      .contrast small {
+        color: var(--muted);
+      }
+
+      .blur-toggle {
+        min-height: 48px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 20px;
+        color: white;
+        background: var(--orange);
+        border: 0;
+        border-radius: 9px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .blur-toggle:hover {
+        background: var(--orange-hover);
+      }
+
+      .blur-sample {
+        display: grid;
+        grid-template-columns: 1fr 0.8fr;
+        gap: 32px;
+        align-items: center;
+        min-height: 290px;
+        padding: 36px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        transition: filter 0.2s ease;
+      }
+
+      .blur-sample.blurred {
+        filter: blur(8px);
+        pointer-events: none;
+        user-select: none;
+      }
+
+      .blur-sample h2 {
+        max-width: 480px;
+        margin: 8px 0;
+        color: var(--green-dark);
+        font-size: 32px;
+        line-height: 1.2;
+      }
+
+      .blur-sample p {
+        color: var(--muted);
+      }
+
+      .sample-cta {
+        min-height: 54px;
+        margin-top: 22px;
+        padding: 0 24px;
+        color: white;
+        background: var(--orange);
+        border: 0;
+        border-radius: 9px;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .sample-card {
+        padding: 24px;
+        background: var(--green-soft);
+        border: 1px solid #b8d8c7;
+        border-radius: 12px;
+      }
+
+      .sample-card i {
+        display: block;
+        height: 12px;
+        margin-bottom: 12px;
+        background: #a5cbb6;
+        border-radius: 10px;
+      }
+
+      .sample-card i:nth-child(2) {
+        width: 75%;
+      }
+
+      .sample-card i:nth-child(3) {
+        width: 45%;
+        margin: 0;
+      }
+
+      .answers {
+        display: grid;
+        gap: 12px;
+      }
+
+      .screen-links {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .screen-links a {
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 16px;
+        color: var(--green-dark);
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-control);
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .screen-links a:hover {
+        color: var(--orange);
+        border-color: var(--orange);
+      }
+
+      .screen-links small {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .answer {
+        display: flex;
+        gap: 14px;
+        padding: 16px;
+        background: #f8fbf9;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+
+      .answer > span {
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 24px;
+        color: white;
+        background: var(--green);
+        border-radius: 50%;
+      }
+
+      .answer > span .icon {
+        width: 15px;
+        height: 15px;
+      }
+
+      .answer h3 {
+        font-size: 16px;
+      }
+
+      .answer p {
+        margin-top: 4px;
+        font-size: 14px;
+      }
+
+      .download-link {
+        color: white;
+        background: var(--green);
+      }
+
+      footer {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 48px;
+        margin-top: 56px;
+        padding: 32px;
+        color: var(--muted);
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        font-size: 13px;
+      }
+
+      footer > div {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      footer b {
+        color: var(--ink);
+      }
+
+      footer .footer-brand {
+        color: var(--green);
+        font: 800 18px var(--font-heading);
+      }
+
+      footer p {
+        max-width: 300px;
+      }
+
+      body.full-blur main {
+        filter: blur(8px);
+        pointer-events: none;
+        user-select: none;
+      }
+
+      @media (max-width: 850px) {
+        .style-card,
+        .blur-sample {
+          grid-template-columns: 1fr;
+        }
+
+        .contrast-row {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        header {
+          height: 70px;
+        }
+
+        .header-inner,
+        main {
+          width: min(100% - 30px, 1120px);
+        }
+
+        .brand span {
+          display: none;
+        }
+
+        main {
+          padding: 36px 0 55px;
+        }
+
+        .summary,
+        .principles,
+        .type-scale {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .card {
+          padding: 20px 16px;
+        }
+
+        .principles,
+        .style-card,
+        .type-scale {
+          grid-template-columns: 1fr;
+        }
+
+        .section-heading {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .blur-toggle,
+        .download-link {
+          width: 100%;
+        }
+
+        .blur-sample {
+          padding: 24px 18px;
+        }
+
+        .contrast-row {
+          grid-template-columns: 1fr;
+        }
+
+        .screen-links {
+          grid-template-columns: 1fr;
+        }
+
+        footer {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true">
+      <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+      <symbol id="eye" viewBox="0 0 24 24">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path>
+        <circle cx="12" cy="12" r="2.5"></circle>
+      </symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h10"></path></symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"></path>
+      </symbol>
+    </svg>
+
+    <header>
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Hospital Santa Teresita">
+          <img src="/hospital-santa-teresita-logo.png" alt="" />
+          <span><strong>Hospital</strong><b>Santa Teresita</b></span>
+        </a>
+        <a class="back-link" href="/">
+          <svg class="icon"><use href="#back"></use></svg>
+          Volver al sistema
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-title">
+        <span class="eyebrow">Auditoría de experiencia de usuario</span>
+        <h1>Diseño claro, accesible y fácil de recorrer</h1>
+        <p>Resumen de los criterios aplicados al sistema de citas del Hospital Santa Teresita.</p>
+      </section>
+
+      <section class="summary" aria-label="Resumen">
+        <div><b>12</b><span>columnas base</span></div>
+        <div><b>8 px</b><span>módulo espacial</span></div>
+        <div><b>24 px</b><span>ritmo vertical</span></div>
+        <div><b>AA</b><span>contraste mínimo</span></div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Principios aplicados</h2>
+            <p>Región común, proximidad y secuencia visual.</p>
+          </div>
+          <a class="back-link" href="/?grid=show" target="_blank" rel="noreferrer">
+            Ver rejilla del Navegador
+          </a>
+        </div>
+        <div class="principles">
+          <article class="principle">
+            <div class="icon-box">
+              <svg class="icon"><use href="#check"></use></svg>
+            </div>
+            <div>
+              <h3>Región común</h3>
+              <p>Los campos relacionados se agrupan dentro de tarjetas claramente delimitadas.</p>
+            </div>
+          </article>
+          <article class="principle">
+            <div class="icon-box">
+              <svg class="icon"><use href="#eye"></use></svg>
+            </div>
+            <div>
+              <h3>Patrones F y Z</h3>
+              <p>La portada sigue un patrón Z y los formularios conducen la lectura en F.</p>
+            </div>
+          </article>
+          <article class="principle">
+            <div class="icon-box">
+              <svg class="icon"><use href="#check"></use></svg>
+            </div>
+            <div>
+              <h3>Icono + etiqueta</h3>
+              <p>Las acciones mantienen texto reconocible acompañado por iconografía.</p>
+            </div>
+          </article>
+          <article class="principle">
+            <div class="icon-box">
+              <svg class="icon"><use href="#check"></use></svg>
+            </div>
+            <div>
+              <h3>Errores accesibles</h3>
+              <p>Icono, borde y explicación evitan depender únicamente del color.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="card style-card">
+        <div>
+          <span class="eyebrow">Tipografía</span>
+          <h2>Escala modular de cuatro niveles</h2>
+          <p>DM Sans para cuerpo y Manrope para títulos. Los CTA clave utilizan 20 px.</p>
+          <div class="type-scale">
+            <span><b>XL</b>Título · 42–68 px</span>
+            <span><b>L</b>Sección · 28–36 px</span>
+            <span><b>M</b>Acción · 20 px</span>
+            <span><b>S</b>Cuerpo · 16–18 px</span>
+          </div>
+        </div>
+        <div class="palette" aria-label="Paleta 60-30-10">
+          <div class="tone-background">
+            <b>60%</b><span>Fondo neutro<small>#F3F7F5</small></span>
+          </div>
+          <div class="tone-surface">
+            <b>30%</b><span>Tarjetas<small>#FFFFFF</small></span>
+          </div>
+          <div class="tone-accent">
+            <b>10%</b><span>CTA principal<small>#CC4800</small></span>
+          </div>
+        </div>
+        <p class="palette-note">
+          Estas franjas representan exactamente los colores del diseño Navegador.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Contraste WCAG</h2>
+            <p>Combinaciones principales verificadas.</p>
+          </div>
+        </div>
+        <div class="contrast-row">
+          <div class="contrast"><b>4.67:1</b><small>CTA naranja · AA</small></div>
+          <div class="contrast"><b>9.20:1</b><small>Verde oscuro · AAA</small></div>
+          <div class="contrast"><b>12.59:1</b><small>Texto principal · AAA</small></div>
+          <div class="contrast"><b>4.80:1</b><small>Texto secundario · AA</small></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Prueba de desenfoque</h2>
+            <p>Compruebe la jerarquía visual con blur de 8 px.</p>
+          </div>
+          <button class="blur-toggle" id="blurToggle" type="button" aria-pressed="false">
+            <svg class="icon"><use href="#eye"></use></svg>
+            Aplicar blur 8 px
+          </button>
+        </div>
+        <div class="blur-sample" id="blurSample">
+          <div>
+            <span class="eyebrow">Reserva médica</span>
+            <h2>Encuentre la atención que necesita</h2>
+            <p>Seleccione una especialidad y continúe con su cita.</p>
+            <button class="sample-cta" type="button">Agendar cita ahora</button>
+          </div>
+          <div class="sample-card"><i></i><i></i><i></i></div>
+        </div>
+        <div class="screen-links" aria-label="Interfaces disponibles para Blur Test">
+          <a href="/?screen=home&audit=blur" target="_blank" rel="noreferrer">
+            Inicio <small>Interfaz 1</small>
+          </a>
+          <a href="/?screen=register&audit=blur" target="_blank" rel="noreferrer">
+            Registro <small>Interfaz 2</small>
+          </a>
+          <a href="/?screen=login&audit=blur" target="_blank" rel="noreferrer">
+            Iniciar sesión <small>Interfaz 3</small>
+          </a>
+          <a href="/?screen=doctor&audit=blur" target="_blank" rel="noreferrer">
+            Especialidad y profesional <small>Interfaz 4</small>
+          </a>
+          <a href="/?screen=schedule&audit=blur" target="_blank" rel="noreferrer">
+            Fecha y hora <small>Interfaz 5</small>
+          </a>
+          <a href="/?screen=patient&audit=blur" target="_blank" rel="noreferrer">
+            Datos del paciente <small>Interfaz 6</small>
+          </a>
+          <a href="/?screen=payment&audit=blur" target="_blank" rel="noreferrer">
+            Medio de pago <small>Interfaz 7</small>
+          </a>
+          <a href="/?screen=summary&audit=blur" target="_blank" rel="noreferrer">
+            Resumen de cita <small>Interfaz 8</small>
+          </a>
+          <a href="/?screen=confirmed&audit=blur" target="_blank" rel="noreferrer">
+            Confirmación <small>Interfaz 9</small>
+          </a>
+          <a href="/?screen=appointments&audit=blur" target="_blank" rel="noreferrer">
+            Mis citas <small>Interfaz 10</small>
+          </a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <div>
+            <h2>Resultados</h2>
+            <p>Respuestas a la auditoría visual solicitada.</p>
+          </div>
+          <a class="download-link" href="/auditoria-diseno-ux.md" download>
+            <svg class="icon"><use href="#download"></use></svg>
+            Descargar .MD
+          </a>
+        </div>
+        <div class="answers">
+          <article class="answer">
+            <span
+              ><svg class="icon"><use href="#check"></use></svg
+            ></span>
+            <div>
+              <h3>¿El CTA sigue destacando?</h3>
+              <p>
+                <b>Sí.</b> El naranja es el único acento intenso y mantiene contraste AA con texto
+                blanco.
+              </p>
+            </div>
+          </article>
+          <article class="answer">
+            <span
+              ><svg class="icon"><use href="#check"></use></svg
+            ></span>
+            <div>
+              <h3>¿Se perciben las regiones comunes?</h3>
+              <p>
+                <b>Sí.</b> Las tarjetas, bordes y espacios de 24–32 px mantienen separados los
+                bloques.
+              </p>
+            </div>
+          </article>
+          <article class="answer">
+            <span
+              ><svg class="icon"><use href="#check"></use></svg
+            ></span>
+            <div>
+              <h3>¿La interfaz luce plana o sobrecargada?</h3>
+              <p>
+                <b>No.</b> Fondo neutro, superficies blancas y acento crean tres niveles claros sin
+                saturación.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <div>
+          <span class="footer-brand">Hospital Santa Teresita</span>
+          <p>Cuidamos de usted y su familia con calidad, calidez y compromiso.</p>
+        </div>
+        <div>
+          <b>Atención</b>
+          <span>Lun. a sáb. · 7:00 a. m. a 8:00 p. m.</span>
+          <span>Av. Enrique Pelach s/n, Abancay, Apurímac.</span>
+        </div>
+        <div>
+          <b>¿Necesita ayuda?</b>
+          <span>(062) 51 2345</span>
+          <span>citas@hospitalteresita.pe</span>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      const button = document.getElementById("blurToggle");
+      const sample = document.getElementById("blurSample");
+
+      if (new URLSearchParams(window.location.search).get("audit") === "blur") {
+        document.body.classList.add("full-blur");
+      }
+
+      button.addEventListener("click", () => {
+        const active = sample.classList.toggle("blurred");
+        button.setAttribute("aria-pressed", String(active));
+        button.lastChild.textContent = active ? " Quitar desenfoque" : " Aplicar blur 8 px";
+      });
+    </script>
+  </body>
+</html>
