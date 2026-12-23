@@ -1,7 +1,27 @@
 import { createContext, FormEvent, ReactNode, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import logo from "./assets/hospital-santa-teresita-logo.png";
+import {
+  clearStoredBiometricCredential,
+  enrollBiometric,
+  getBiometricSupport,
+  getStoredBiometricCredential,
+  signInWithPhoneBiometrics,
+  type BiometricUser,
+} from "./biometricAuth";
+import {
+  loadAccessibilitySettings,
+  matchVoiceCommand,
+  playTone,
+  saveAccessibilitySettings,
+  speakText,
+  startSpeechRecognition,
+  stopSpeaking,
+  triggerHaptic,
+  isSpeechRecognitionSupported,
+  type AccessibilitySettings,
+  type Language,
+} from "./accessibilityUtils";
 
-type Language = "es" | "qu" | "en";
 type Screen =
   | "home"
   | "login"
@@ -139,9 +159,9 @@ const copy = {
     data:"Sus datos", patientInfo:"Información del paciente", relative:"¿Está reservando la cita para un familiar?", names:"Nombres", surnames:"Apellidos", birth:"Fecha de nacimiento", phone:"Celular", email:"Correo electrónico", relativeName:"Nombre del familiar responsable", relationship:"Relación con el paciente",
     payment:"Seleccione el método de pago", payNow:"Pagar ahora", yape:"YAPE", plin:"PLIN", cash:"EFECTIVO", cashHelp:"Pago en caja del hospital", qrHelp:"Escanee el código QR con su celular",
     confirmed:"Cita confirmada", confirmedText:"Su reserva se realizó correctamente.", receive:"Recibirá los detalles en su número de celular.", download:"Descargar constancia (PDF)", share:"Compartir por WhatsApp",
-    loginTitle:"Bienvenido al sistema", dni:"DNI", password:"Contraseña", remember:"Recordar datos", recover:"Recuperar contraseña", fingerprint:"Ingresar con huella", prototype:"Función de prototipo: requiere un dispositivo compatible y una integración segura.", noAccount:"¿No tiene una cuenta?", create:"Crear cuenta",
-    voiceTitle:"Asistente de voz", listening:"Le estoy escuchando", voiceHelp:"Diga uno de los comandos disponibles.", repeat:"Repetir instrucción", recognized:"Comando reconocido. Procesando solicitud", notRecognized:"No se entendió la instrucción. Por favor, repítala.",
-    docs:"Mis documentos médicos", capture:"Capturar documento", processing:"Estamos leyendo su documento", listen:"Escuchar documento", pause:"Pausar lectura", resume:"Continuar lectura", repeatRead:"Repetir lectura",
+    loginTitle:"Bienvenido al sistema", dni:"DNI", password:"Contraseña", remember:"Recordar datos", recover:"Recuperar contraseña", fingerprint:"Ingresar con huella", prototype:"Verificando su huella digital…", fingerprintChecking:"Verificando huella en el dispositivo…", fingerprintCancelled:"Verificación cancelada. Pulse nuevamente para ingresar con huella.", fingerprintSuccess:"Huella verificada correctamente. Bienvenido al sistema.", fingerprintEnrolled:"Huella vinculada y verificada. Bienvenido al sistema.", fingerprintUnlink:"Restablecer huella vinculada", fingerprintLinked:"Huella vinculada en este dispositivo", fingerprintFallbackTitle:"Verificación biométrica", fingerprintFallbackInsecure:"Para activar el sensor físico de huella de su teléfono, abra la app mediante HTTPS o localhost. Mientras tanto, puede completar la verificación biométrica aquí:", fingerprintFallbackUnsupported:"Este navegador no expone un sensor biométrico web. Puede completar la verificación biométrica aquí:", fingerprintScanAction:"Tocar sensor para ingresar", fingerprintScanning:"Leyendo huella…", noAccount:"¿No tiene una cuenta?", create:"Crear cuenta",
+    voiceTitle:"Asistente de voz", listening:"Le estoy escuchando", voiceHelp:"Pulse el micrófono y diga un comando, o seleccione una opción.", repeat:"Repetir instrucción", recognized:"Comando reconocido. Procesando solicitud", notRecognized:"No se entendió la instrucción. Por favor, repítala.", voiceDisabled:"Los comandos de voz están desactivados en Accesibilidad.", voiceEnable:"Activar comandos de voz", voiceHeard:"Escuché", voiceFallbackPlaceholder:"O escriba un comando (ej. reservar cita, leer receta, alto contraste)", voiceExecute:"Ejecutar", voiceReadScreen:"Leer pantalla",
+    docs:"Mis documentos médicos", capture:"Tomar foto de receta", captureSample:"Usar receta de ejemplo", processing:"Estamos leyendo su documento", listen:"Escuchar documento", pause:"Pausar lectura", resume:"Continuar lectura", repeatRead:"Repetir lectura",
     settings:"Configuración de accesibilidad", save:"Guardar preferencias", highContrast:"Alto contraste", textSize:"Tamaño del texto", voiceAssist:"Asistencia por voz", readAloud:"Lectura de textos en voz alta", voiceCommands:"Comandos de voz", sounds:"Sonidos de confirmación", haptics:"Vibraciones hápticas",
   },
   qu: {
@@ -152,9 +172,9 @@ const copy = {
     data:"Willakuyniykikuna", patientInfo:"Onqosqamanta willakuy", relative:"¿Aylluykipaqchu hampikuyta wakichinki?", names:"Sutikuna", surnames:"Ayllu suti", birth:"Paqarisqa p'unchaw", phone:"Celular", email:"Correo electrónico", relativeName:"Ayllu yanapaqpa sutin", relationship:"Onqosqawan imayna",
     payment:"Qullqi quyta akllay", payNow:"Kunan qullqita quy", yape:"YAPE", plin:"PLIN", cash:"EFECTIVO", cashHelp:"Hospitalkunapi qullqi quy", qrHelp:"QR codigota celularwan qaway",
     confirmed:"Hampikuy takyachisqa", confirmedText:"Hampikuyki allinta wakichisqa.", receive:"Celular numeroykipi willakuyta chaskinki.", download:"PDF qillqata uraykachiy", share:"WhatsAppwan apachiy",
-    loginTitle:"Allin hamusqanki", dni:"DNI", password:"Pakakusqa rimay", remember:"Willakuyta yuyariy", recover:"Pakakusqa rimayta kutichiy", fingerprint:"Ruk'ana yupinwan yaykuy", prototype:"Kayqa rikuchinallapaqmi: allin dispositivota hinaspa waqaychasqa tinkichiyta munan.", noAccount:"¿Mana cuenta kanchu?", create:"Cuenta ruway",
-    voiceTitle:"Kunkawan yanapakuq", listening:"Uyariykichikmi", voiceHelp:"Kay kamachiykunamanta hukta niy.", repeat:"Kamachiyta kutichiy", recognized:"Kamachiy riqsisqa. Ruwachkanmi", notRecognized:"Mana hamut'asqachu. Ama hina kaspa, yapamanta niy.",
-    docs:"Hampikuy qillqaykuna", capture:"Qillqata fotochay", processing:"Qillqaykita ñawinchachkaniku", listen:"Qillqata uyariy", pause:"Sayachiy", resume:"Qatiy", repeatRead:"Yapamanta ñawinchay",
+    loginTitle:"Allin hamusqanki", dni:"DNI", password:"Pakakusqa rimay", remember:"Willakuyta yuyariy", recover:"Pakakusqa rimayta kutichiy", fingerprint:"Ruk'ana yupinwan yaykuy", prototype:"Ruk'ana yupiykita qhawachkaniku…", fingerprintChecking:"Telefonoykipi ruk'ana yupita qhawachkaniku…", fingerprintCancelled:"Sayachisqa. Yapamanta ruk'ana yupiykiwan yaykuy.", fingerprintSuccess:"Ruk'ana yupi allinta chiqaqchasqa. Allin hamusqanki.", fingerprintEnrolled:"Ruk'ana yupi t'inkisqa hinaspa chiqaqchasqa. Allin hamusqanki.", fingerprintUnlink:"T'inkisqa yupita pichay", fingerprintLinked:"Kay telefonopi ruk'ana yupi t'inkisqa", fingerprintFallbackTitle:"Ruk'ana yupiwan chiqaqchay", fingerprintFallbackInsecure:"Telefonoykipi chiqaq ruk'ana yupita llamk'achinapaqqa HTTPS utaq localhost nisqawan kichay. Kunanqa kaypi chiqaqchayta atinki:", fingerprintFallbackUnsupported:"Kay navegadorqa manam web biométrico nisqata hap'inchu. Kaypi chiqaqchayta atinki:", fingerprintScanAction:"Yaykunapaq ruk'anata llachpay", fingerprintScanning:"Ñawinchachkan…", noAccount:"¿Mana cuenta kanchu?", create:"Cuenta ruway",
+    voiceTitle:"Kunkawan yanapakuq", listening:"Uyariykichikmi", voiceHelp:"Microfonota ñit'ispa huk kamachiyta niy utaq hukta akllay.", repeat:"Kamachiyta kutichiy", recognized:"Kamachiy riqsisqa. Ruwachkanmi", notRecognized:"Mana hamut'asqachu. Ama hina kaspa, yapamanta niy.", voiceDisabled:"Kunka kamachiykunaqa yaykuy atinapi wisq'asqam kachkan.", voiceEnable:"Kunka kamachiyta kichariy", voiceHeard:"Uyarirqani", voiceFallbackPlaceholder:"Utaq huk kamachiyta qillqay (ej. reservar cita, inicio)", voiceExecute:"Ruwachiy", voiceReadScreen:"Pantallata ñawinchay",
+    docs:"Hampikuy qillqaykuna", capture:"Qillqata fotochay", captureSample:"Rikch'anachina qillqata llamk'achiy", processing:"Qillqaykita ñawinchachkaniku", listen:"Qillqata uyariy", pause:"Sayachiy", resume:"Qatiy", repeatRead:"Yapamanta ñawinchay",
     settings:"Yaykuy atina wakichiy", save:"Munakusqaykita waqaychay", highContrast:"Kallpachasqa contraste", textSize:"Qillqap sayaynin", voiceAssist:"Kunkawan yanapakuy", readAloud:"Qillqakunata rimachiy", voiceCommands:"Kunka kamachiy", sounds:"Taki takyachiy", haptics:"Kuyuchiy",
   },
   en: {
@@ -165,9 +185,9 @@ const copy = {
     data:"Your information", patientInfo:"Patient information", relative:"Are you booking for a family member?", names:"First names", surnames:"Last names", birth:"Date of birth", phone:"Mobile phone", email:"Email", relativeName:"Responsible family member", relationship:"Relationship to patient",
     payment:"Select payment method", payNow:"Pay now", yape:"YAPE", plin:"PLIN", cash:"CASH", cashHelp:"Pay at the hospital cashier", qrHelp:"Scan the QR code with your phone",
     confirmed:"Appointment confirmed", confirmedText:"Your booking was completed successfully.", receive:"You will receive the details on your mobile phone.", download:"Download receipt (PDF)", share:"Share via WhatsApp",
-    loginTitle:"Welcome to the system", dni:"National ID", password:"Password", remember:"Remember information", recover:"Recover password", fingerprint:"Sign in with fingerprint", prototype:"Prototype feature: requires a compatible device and secure integration.", noAccount:"Do not have an account?", create:"Create account",
-    voiceTitle:"Voice assistant", listening:"I am listening", voiceHelp:"Say one of the available commands.", repeat:"Repeat instruction", recognized:"Command recognized. Processing request", notRecognized:"The instruction was not understood. Please repeat it.",
-    docs:"My medical documents", capture:"Capture document", processing:"We are reading your document", listen:"Listen to document", pause:"Pause reading", resume:"Resume reading", repeatRead:"Repeat reading",
+    loginTitle:"Welcome to the system", dni:"National ID", password:"Password", remember:"Remember information", recover:"Recover password", fingerprint:"Sign in with fingerprint", prototype:"Checking your fingerprint…", fingerprintChecking:"Verifying fingerprint on your device…", fingerprintCancelled:"Verification cancelled. Tap again to sign in with fingerprint.", fingerprintSuccess:"Fingerprint verified successfully. Welcome.", fingerprintEnrolled:"Fingerprint linked and verified. Welcome.", fingerprintUnlink:"Reset linked fingerprint", fingerprintLinked:"Fingerprint linked on this device", fingerprintFallbackTitle:"Biometric verification", fingerprintFallbackInsecure:"To use your phone's real fingerprint sensor, open the app over HTTPS or localhost. Meanwhile, you can complete biometric verification here:", fingerprintFallbackUnsupported:"This browser does not expose a web biometric sensor. You can complete biometric verification here:", fingerprintScanAction:"Touch sensor to sign in", fingerprintScanning:"Scanning fingerprint…", noAccount:"Do not have an account?", create:"Create account",
+    voiceTitle:"Voice assistant", listening:"I am listening", voiceHelp:"Tap the microphone and speak a command, or choose one below.", repeat:"Repeat instruction", recognized:"Command recognized. Processing request", notRecognized:"The instruction was not understood. Please repeat it.", voiceDisabled:"Voice commands are disabled in Accessibility settings.", voiceEnable:"Enable voice commands", voiceHeard:"Heard", voiceFallbackPlaceholder:"Or type a command (e.g. book appointment, read prescription, high contrast)", voiceExecute:"Run", voiceReadScreen:"Read screen",
+    docs:"My medical documents", capture:"Take photo of prescription", captureSample:"Use sample prescription", processing:"We are reading your document", listen:"Listen to document", pause:"Pause reading", resume:"Resume reading", repeatRead:"Repeat reading",
     settings:"Accessibility settings", save:"Save preferences", highContrast:"High contrast", textSize:"Text size", voiceAssist:"Voice assistance", readAloud:"Read text aloud", voiceCommands:"Voice commands", sounds:"Confirmation sounds", haptics:"Haptic vibrations",
   },
 } as const;
@@ -179,12 +199,85 @@ const doctors = [
   { id:4, name:"Dra. Valeria Paredes", specialty:{es:"Ginecología",qu:"Warmi hampikuy",en:"Gynecology"}, image:"https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=320&h=320&q=85" },
 ];
 
-function speak(text: string, language: Language) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = language === "en" ? "en-US" : language === "qu" ? "qu-PE" : "es-PE";
-  window.speechSynthesis.speak(utterance);
+interface AccessContextValue {
+  settings: AccessibilitySettings;
+  updateSettings: (next: AccessibilitySettings) => void;
+  feedback: {
+    success: (spoken?: string) => void;
+    error: (spoken?: string) => void;
+    tap: (spoken?: string) => void;
+  };
+  activeScreen: Screen;
+  authenticated: boolean;
+  logout: () => void;
+  readCurrentScreen: () => void;
+}
+
+const AccessContext = createContext<AccessContextValue | null>(null);
+
+function useAccess(): AccessContextValue {
+  const ctx = useContext(AccessContext);
+  if (!ctx) throw new Error("AccessContext missing");
+  return ctx;
+}
+
+function getScreenNarration(screen: Screen, language: Language, authenticated: boolean) {
+  const es: Record<Screen, string> = {
+    home: `Bienvenida al Hospital Santa Teresita. En la parte superior se encuentra la barra de navegación. A la derecha están Accesibilidad, el selector de idioma y el botón naranja Agendar cita ahora. En el centro de la pantalla encontrará información sobre la atención del hospital. En la parte inferior se muestran, en cuadros, las especialidades médicas disponibles.`,
+    login: `Se encuentra en la pantalla de inicio de sesión. A su izquierda hay una imagen médica con el mensaje: Su salud es nuestra prioridad. A su derecha está el formulario. Primero encontrará el campo DNI de ocho dígitos; después, el campo contraseña. Más abajo están las opciones Recordar datos, Recuperar contraseña, Iniciar sesión e Ingresar con huella.`,
+    register: `Se encuentra en la pantalla de registro. En el centro están los campos para ingresar su DNI, nombres, apellidos, celular y contraseña. Al final del formulario se encuentra el botón Crear cuenta.`,
+    specialty: `Se encuentra en Registrar nueva cita, paso uno. En la parte superior está el buscador y, a su derecha, el filtro de especialidades. Debajo se muestran las tarjetas de médicos con fotografía, especialidad, disponibilidad y precio. En la parte inferior están los botones Volver y Continuar.`,
+    schedule: `Se encuentra en el paso dos, fecha y hora. A su izquierda está el calendario mensual. Las fechas disponibles aparecen identificadas con texto y color. A su derecha están los horarios; los horarios bloqueados muestran un candado y el texto No disponible. Abajo encontrará Volver y Continuar.`,
+    patient: `Se encuentra en el paso tres, Sus datos. En la parte superior puede indicar si reserva para un familiar. Debajo están los campos DNI, nombres, apellidos, fecha de nacimiento, celular y correo. En la parte inferior están Volver y Continuar.`,
+    payment: `Se encuentra en el paso cuatro, Pago. A su izquierda están las opciones Yape, Plin y efectivo. A su derecha se muestra el resumen con el total de ciento veinte soles y el botón Pagar ahora. En la parte inferior está el botón Volver.`,
+    confirmed: `Su cita fue confirmada correctamente. En el centro se encuentra el resumen con paciente, DNI, especialidad, médico, fecha, hora, precio, pago y código de reserva. Debajo puede descargar la constancia, compartir por WhatsApp o ir a Mis citas médicas.`,
+    appointments: `Se encuentra en la pantalla principal Mis citas médicas. En la barra superior están Mis citas médicas, Leer receta, el selector de idioma, Agendar nueva cita y su perfil de usuario. En el centro se muestran sus citas. Cada tarjeta incluye especialidad, médico, fecha, hora, estado y código, además de las opciones Reprogramar y Cancelar cita.`,
+    voice: `Se encuentra en el asistente de voz. En el centro está el botón grande de micrófono. Debajo aparecen los comandos disponibles. Puede seleccionar un comando o pulsar el micrófono para comenzar.`,
+    documents: `Se encuentra en Leer receta. En el centro está el marco de cámara para colocar la receta. Debajo se encuentra la guía táctil y el botón Capturar documento. Después de capturar, podrá escuchar, pausar, continuar o repetir la lectura.`,
+    accessibility: `Se encuentra en Configuración de accesibilidad. En el centro aparecen interruptores para asistencia por voz, lectura en voz alta, comandos, sonidos, vibraciones y alto contraste. En la parte inferior está el control para aumentar el tamaño del texto y el botón Guardar preferencias.`,
+  };
+  const en: Record<Screen, string> = {
+    home: `Welcome to Santa Teresita Hospital. The navigation bar is at the top. On the right are Accessibility, the language selector, and the orange Book now button. Medical specialties are displayed in cards near the bottom.`,
+    login: `You are on the sign-in screen. On your left is a medical image and a welcome message. On your right is the form, with the national ID field first, followed by password, Remember information, password recovery, Sign in, and fingerprint access.`,
+    register: `You are on the registration screen. The central form contains national ID, first name, last name, mobile phone, and password. The Create account button is at the bottom.`,
+    specialty: `You are on step one of a new appointment. The search field is at the top and the specialty filter is on its right. Doctor cards appear below. Back and Continue are at the bottom.`,
+    schedule: `You are on step two. The monthly calendar is on your left and available times are on your right. Locked times include a lock and an Unavailable label.`,
+    patient: `You are on step three. The family-member option is at the top, followed by the patient information fields. Back and Continue are at the bottom.`,
+    payment: `You are on step four. Yape, Plin, and cash are on your left. The payment summary and Pay now button are on your right.`,
+    confirmed: `Your appointment is confirmed. The central summary shows all booking details. Receipt, WhatsApp sharing, and My appointments actions are below.`,
+    appointments: `You are on My medical appointments. The top bar contains My appointments, Read prescription, language, Book new appointment, and your profile. Appointment cards and their actions are in the center.`,
+    voice: `You are in the voice assistant. The large microphone is in the center, with available commands below.`,
+    documents: `You are in Read prescription. Place the prescription inside the central camera frame, then use the Capture document button below.`,
+    accessibility: `You are in Accessibility settings. The options are listed in the center. Text size and Save preferences are at the bottom.`,
+  };
+  if (language === "en") return en[screen];
+  if (language === "qu") return `Santa Teresita Hospitalpa pantallanpi kachkanki. ${es[screen]} Kunka yanapakuqmi maypi kasqankuta hinaspa imayna ruwayta willasunki.`;
+  return es[screen] + (authenticated ? " Su sesión está iniciada." : "");
+}
+
+const DEFAULT_USER: BiometricUser = { dni: "72845163", name: "María Elena Quispe" };
+
+function readStoredUser(key: string): BiometricUser | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as BiometricUser;
+    if (!parsed?.dni || !parsed?.name) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function getActiveUser(): BiometricUser {
+  return readStoredUser("hst-active-user") || readStoredUser("hst-registered-user") || DEFAULT_USER;
+}
+
+function resolveUserForDni(dni: string): BiometricUser {
+  const registered = readStoredUser("hst-registered-user");
+  if (registered && registered.dni === dni) return registered;
+  if (dni === DEFAULT_USER.dni) return DEFAULT_USER;
+  return { dni, name: `Paciente · ${dni}` };
 }
 
 function Button({ children, icon, secondary, disabled, onClick, type="button", block, className }: { children:ReactNode; icon?:IconName; secondary?:boolean; disabled?:boolean; onClick?:()=>void; type?:"button"|"submit"; block?:boolean; className?:string }) {
@@ -195,6 +288,7 @@ function Button({ children, icon, secondary, disabled, onClick, type="button", b
 
 function AppHeader({ lang, setLang, go, active }: { lang:Language; setLang:(l:Language)=>void; go:(s:Screen)=>void; active?:Screen }) {
   const t = copy[lang];
+  const { authenticated, logout, feedback } = useAccess();
   const [open,setOpen]=useState(false);
   const [profileOpen,setProfileOpen]=useState(false);
   const [hasBio,setHasBio]=useState(()=>Boolean(getStoredBiometricCredential()));
@@ -405,7 +499,14 @@ function Login({ lang,setLang,go,onAuthenticated }: any) {
   </DialogContent></Dialog></Shell>;
 }
 
-function Register({ lang,setLang,go }: any){const t=copy[lang as Language];return <Shell {...{lang,setLang,go}}><section className="a-simple-card"><span className="a-eyebrow">{t.register}</span><h1>{t.create}</h1><p>Complete sus datos. La futura validación con RENIEC requerirá autorización y no está conectada en este prototipo.</p><div className="a-field-grid"><Field label={t.dni} placeholder="8 dígitos"/><Field label={t.names} placeholder="María Elena"/><Field label={t.surnames} placeholder="Quispe Huamán"/><Field label={t.phone} placeholder="987 654 321"/><Field label={t.password} placeholder="Mínimo 8 caracteres" type="password"/></div><div className="a-end"><Button onClick={()=>go("login")} icon="arrow">{t.create}</Button></div></section></Shell>}
+function Register({ lang,setLang,go }: any){
+  const t=copy[lang as Language];
+  const [dni,setDni]=useState("");
+  const [names,setNames]=useState("");
+  const [surnames,setSurnames]=useState("");
+  const [phone,setPhone]=useState("");
+  const [password,setPassword]=useState("");
+  const [error,setError]=useState("");
 
   const submit=()=>{
     if(dni.length!==8||!names.trim()||!surnames.trim()||password.length<8){
@@ -443,10 +544,17 @@ function Confirmed({lang,setLang,go,doctor,method}:any){const t=copy[lang as Lan
 
 function Appointments({lang,setLang,go}:any){const t=copy[lang as Language];const {feedback}=useAccess();const [cancel,setCancel]=useState<number|null>(null);const [cancelled,setCancelled]=useState<number[]>([]);return <Shell {...{lang,setLang,go}} active="appointments"><PageHead eyebrow="Área del paciente" title={t.appointments} text="Consulte y gestione sus próximas atenciones."/><section className={cn(container, "flex flex-col gap-4")}>{doctors.slice(0,2).map((d,i)=><Card key={d.id} className={cn(cancelled.includes(i)&&"opacity-60")}><CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center md:p-6"><div className="flex h-24 w-20 shrink-0 flex-col items-center justify-center rounded-lg bg-brand-soft text-brand-dark"><b className="font-heading text-3xl leading-8">{i?28:12}</b><span className="font-bold">AGO</span><small>2025</small></div><img className="hidden size-24 rounded-lg object-cover md:block" src={d.image} alt={d.name}/><div className="flex flex-1 flex-col items-start gap-1"><Badge variant={cancelled.includes(i)?"muted":"default"}>{cancelled.includes(i)?"Cancelada":"Confirmada"}</Badge><h2 className="font-heading text-xl font-bold">{d.specialty[lang as Language]}</h2><p>{d.name}</p><small className="flex items-center gap-2 text-muted-foreground"><Icon name="clock" size={18}/>{i?"04:30 p. m.":"10:30 a. m."} · Código ST-2508-{i?"1560":"0842"}</small></div>{!cancelled.includes(i)&&<div className="flex w-full flex-col gap-2 sm:w-auto"><Button secondary block onClick={()=>{feedback.tap();go("schedule")}}>Reprogramar</Button><UIButton variant="ghost" className="text-destructive" onClick={()=>{feedback.tap();setCancel(i)}}>Cancelar cita</UIButton></div>}</CardContent></Card>)}</section><Dialog open={cancel!==null} onOpenChange={(v)=>{if(!v)setCancel(null)}}><DialogContent closeLabel="Volver"><Icon name="warning" size={36} className="mx-auto text-primary"/><DialogTitle>¿Desea cancelar esta cita?</DialogTitle><DialogDescription>El horario quedará disponible para otro paciente. Esta acción requiere su confirmación.</DialogDescription><div className="flex flex-col gap-2"><Button secondary block onClick={()=>{feedback.tap();setCancel(null)}}>Volver</Button><UIButton variant="destructive" onClick={()=>{if(cancel!==null)setCancelled([...cancelled,cancel]);setCancel(null);feedback.success(lang==="en"?"Appointment cancelled.":"Cita cancelada correctamente.")}}>Sí, cancelar cita</UIButton></div></DialogContent></Dialog></Shell>}
 
-const voiceCommands=["Consultar mi próxima cita","Revisar mis datos personales","Reservar una cita","Regresar al inicio","Consultar mis citas médicas","Leer mis documentos médicos"];
-function Voice({lang,setLang,go}:any){const t=copy[lang as Language];const [listening,setListening]=useState(false);const [message,setMessage]=useState(t.voiceHelp);const run=(command?:string)=>{setListening(true);setMessage(t.listening);setTimeout(()=>{setListening(false);if(command){setMessage(`${t.recognized}: “${command}”`);navigator.vibrate?.(200);speak(t.recognized,lang);}else{setMessage(t.notRecognized);navigator.vibrate?.([200,150,200]);speak(t.notRecognized,lang)}},900)};return <Shell {...{lang,setLang,go}}><section className="a-voice"><span className="a-eyebrow">{t.voice}</span><h1>{t.voiceTitle}</h1><p>{t.voiceHelp}</p><button className={listening?"a-mic listening":"a-mic"} onClick={()=>run()} aria-label={t.voice}><Icon name="mic" size={48}/></button><div className="a-wave"><i/><i/><i/><i/><i/></div><div className="a-status" role="status">{message}</div><div className="a-command-list">{voiceCommands.map(c=><button onClick={()=>run(c)} key={c}><Icon name="volume"/>{c}<Icon name="arrow"/></button>)}</div><Button secondary icon="refresh" onClick={()=>run()}>{t.repeat}</Button></section></Shell>}
+const voiceCommands=["Consultar mi próxima cita","Revisar mis datos personales","Reservar una cita","Regresar al inicio","Consultar mis citas médicas","Leer mis documentos médicos","Activar alto contraste","Aumentar texto"];
 
-function Documents({lang,setLang,go}:any){const t=copy[lang as Language];const [state,setState]=useState<"capture"|"processing"|"read">("capture");const text="Receta médica. Paciente: María Elena Quispe. Indicaciones: tomar el medicamento después de los alimentos durante cinco días. Control médico en una semana.";const capture=()=>{setState("processing");navigator.vibrate?.(200);setTimeout(()=>setState("read"),1200)};return <Shell {...{lang,setLang,go}}><header className="a-page-head"><span>OCR · Prototipo asistido</span><h1>{t.docs}</h1><p>Escanee recetas u órdenes. El reconocimiento real requiere permiso de cámara y un servicio OCR seguro.</p></header>{state==="capture"&&<section className="a-doc-camera"><div className="a-doc-frame"><span></span><div><Icon name="document" size={55}/><p>Coloque el documento dentro del marco</p></div></div><div className="a-tactile-guide"><i/><i/><i/><span>Guía táctil de referencia</span></div><Button icon="camera" onClick={capture}>{t.capture}</Button></section>}{state==="processing"&&<section className="a-processing"><div className="a-spinner"><Icon name="search" size={42}/></div><h2>{t.processing}</h2><p>Reconocimiento de texto OCR en proceso…</p></section>}{state==="read"&&<section className="a-doc-read"><div className="a-status"><Icon name="check"/>Documento capturado correctamente</div><h2>Texto reconocido</h2><p>{text}</p><div className="a-status warning"><Icon name="warning"/>Revise nombres y dosis: una parte del documento podría no haberse reconocido correctamente.</div><div className="a-confirm-actions"><Button icon="volume" onClick={()=>speak(text,lang)}>{t.listen}</Button><Button secondary icon="pause" onClick={()=>window.speechSynthesis?.pause()}>{t.pause}</Button><Button secondary icon="play" onClick={()=>window.speechSynthesis?.resume()}>{t.resume}</Button><Button secondary icon="refresh" onClick={()=>speak(text,lang)}>{t.repeatRead}</Button></div></section>}</Shell>}
+function Voice({lang,setLang,go}:any){
+  const t=copy[lang as Language];
+  const { settings, updateSettings, feedback, logout, readCurrentScreen } = useAccess();
+  const [listening,setListening]=useState(false);
+  const [message,setMessage]=useState<string>(t.voiceHelp);
+  const [statusWarning,setStatusWarning]=useState(false);
+  const [typedCommand,setTypedCommand]=useState("");
+  const abortRef=useRef<(() => void) | null>(null);
+  const speechAvailable = isSpeechRecognitionSupported();
 
   useEffect(()=>()=>{abortRef.current?.()},[]);
 
@@ -738,12 +846,39 @@ function Accessibility({lang,setLang,go}:any){
 
 export default function AccessibleApp(){
   const [lang,setLangState]=useState<Language>(()=>(localStorage.getItem("hst-language") as Language)||"es");
+  const [authenticated,setAuthenticated]=useState(()=>localStorage.getItem("hst-auth")==="true");
   const [screen,setScreen]=useState<Screen>("home"); const [doctorId,setDoctorId]=useState(1); const [date,setDate]=useState<number|null>(12); const [time,setTime]=useState("10:30 a. m."); const [method,setMethod]=useState("");
-  const [settings,setSettings]=useState<any>(()=>{try{return JSON.parse(localStorage.getItem("hst-access")||"")}catch{return {}}});
-  const normalized={voice:true,read:false,commands:true,sounds:true,haptics:true,contrast:false,size:0,...settings};
+  const [settings,setSettings]=useState<AccessibilitySettings>(loadAccessibilitySettings);
   const setLang=(l:Language)=>{setLangState(l);localStorage.setItem("hst-language",l)};
-  useEffect(()=>{document.documentElement.classList.toggle("high-contrast",!!normalized.contrast);document.documentElement.dataset.textSize=String(normalized.size)},[normalized.contrast,normalized.size]);
-  const go=(s:Screen)=>{setScreen(s);window.scrollTo({top:0,behavior:"smooth"})}; const props={lang,setLang,go}; const doctor=useMemo(()=>doctors.find(d=>d.id===doctorId)||doctors[0],[doctorId]);
-  if(screen==="login")return <Login {...props}/>; if(screen==="register")return <Register {...props}/>; if(screen==="specialty")return <Specialty {...props} {...{doctorId,setDoctorId}}/>; if(screen==="schedule")return <Schedule {...props} {...{date,setDate,time,setTime}}/>; if(screen==="patient")return <Patient {...props}/>; if(screen==="payment")return <Payment {...props} {...{method,setMethod}}/>; if(screen==="confirmed")return <Confirmed {...props} {...{doctor,method}}/>; if(screen==="appointments")return <Appointments {...props}/>; if(screen==="voice")return <Voice {...props}/>; if(screen==="documents")return <Documents {...props}/>; if(screen==="accessibility")return <Accessibility {...props} settings={normalized} setSettings={setSettings}/>;
-  return <Home {...props}/>;
+  const updateSettings=(next:AccessibilitySettings)=>{setSettings(next);saveAccessibilitySettings(next)};
+  useEffect(()=>{document.documentElement.classList.toggle("high-contrast",!!settings.contrast);document.documentElement.dataset.textSize=String(settings.size);document.body.style.zoom=["1","1.15","1.3"][settings.size]||"1"},[settings.contrast,settings.size]);
+  const readCurrentScreen=()=>speakText(getScreenNarration(screen,lang,authenticated),lang);
+  useEffect(()=>{if(!settings.read){stopSpeaking();return}const timer=window.setTimeout(()=>speakText(getScreenNarration(screen,lang,authenticated),lang),300);return()=>window.clearTimeout(timer)},[screen,settings.read,lang,authenticated]);
+  const logout=()=>{localStorage.removeItem("hst-auth");localStorage.removeItem("hst-active-user");setAuthenticated(false);setScreen("home")};
+  useEffect(()=>{const onLogout=()=>setAuthenticated(false);window.addEventListener("hst-logout",onLogout);return()=>window.removeEventListener("hst-logout",onLogout)},[]);
+  const go=(s:Screen)=>{if((s==="appointments"||s==="documents")&&!authenticated){setScreen("login")}else{setScreen(s)}window.scrollTo({top:0,behavior:"smooth"})};
+  const feedback=useMemo(()=>({
+    success:(spoken?:string)=>{playTone("success",settings.sounds);triggerHaptic(180,settings.haptics);if(spoken&&settings.voice)speakText(spoken,lang)},
+    error:(spoken?:string)=>{playTone("error",settings.sounds);triggerHaptic([180,120,180],settings.haptics);if(spoken&&settings.voice)speakText(spoken,lang)},
+    tap:(spoken?:string)=>{playTone("tap",settings.sounds);triggerHaptic(45,settings.haptics);if(spoken&&settings.voice)speakText(spoken,lang)},
+  }),[settings.sounds,settings.haptics,settings.voice,lang]);
+  const props={lang,setLang,go}; const doctor=useMemo(()=>doctors.find(d=>d.id===doctorId)||doctors[0],[doctorId]);
+  const onAuthenticated=()=>{localStorage.setItem("hst-auth","true");setAuthenticated(true);setTimeout(()=>setScreen("appointments"),650)};
+
+  const renderScreen=()=>{
+    if(screen==="login")return <Login {...props} onAuthenticated={onAuthenticated}/>;
+    if(screen==="register")return <Register {...props}/>;
+    if(screen==="specialty")return <Specialty {...props} {...{doctorId,setDoctorId}}/>;
+    if(screen==="schedule")return <Schedule {...props} {...{date,setDate,time,setTime}}/>;
+    if(screen==="patient")return <Patient {...props}/>;
+    if(screen==="payment")return <Payment {...props} {...{method,setMethod}}/>;
+    if(screen==="confirmed")return <Confirmed {...props} {...{doctor,method}}/>;
+    if(screen==="appointments")return <Appointments {...props}/>;
+    if(screen==="voice")return <Voice {...props}/>;
+    if(screen==="documents")return <Documents {...props}/>;
+    if(screen==="accessibility")return <Accessibility {...props}/>;
+    return <Home {...props}/>;
+  };
+
+  return <AccessContext.Provider value={{settings,updateSettings,feedback,activeScreen:screen,authenticated,logout,readCurrentScreen}}>{renderScreen()}</AccessContext.Provider>;
 }
