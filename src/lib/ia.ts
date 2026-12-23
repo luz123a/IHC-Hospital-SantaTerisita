@@ -1,11 +1,13 @@
 // Cliente del backend de IA (Gemini). La API key vive solo en el servidor.
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
+
 export type Idioma = "es" | "qu" | "en";
 export type Sugerencia = { especialidad: string; motivo: string; urgencia: "rutina" | "pronto" | "emergencia"; aviso: string };
 
 async function post<T>(ruta: string, body: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api/ia/${ruta}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch(`${API_BASE}/api/ia/${ruta}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   } catch {
     throw new Error("No se pudo conectar con el servidor de IA.");
   }

@@ -6,7 +6,10 @@ import { sysLeerReceta, schemaLeerReceta, sysExplicarReceta, sysAsistente, sysSu
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
-const ORIGINS = (process.env.CORS_ORIGINS || "http://localhost:5173,http://localhost:8443,http://localhost:4173").split(",");
+const ORIGINS = (process.env.CORS_ORIGINS || "http://localhost:5173,http://localhost:8443,http://localhost:4173")
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
 app.disable("x-powered-by");
 app.use(cors({ origin: ORIGINS }));
